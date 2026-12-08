@@ -307,7 +307,7 @@ dialog h3{margin:0 0 10px;font-size:18px}
 <script>
 /* ===================== 設定 ===================== */
 // 部署 Code.gs 後，把網頁應用程式網址貼在這裡；留空 = 展示模式
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzvPtgJF9s2f4u6oMjOoYyKfdMRMCrt6lNOI0dHD-wTDqPB7ajDFkQk89XgFRZ2_HMr/exec';
 
 /* ===================== 展示資料（由轉檔程式產生） ===================== */
 const DEMO = null;
@@ -332,7 +332,12 @@ const csv = rows => rows.map(r => r.map(c => /[",\n]/.test(String(c ?? '')) ? `"
 let S = {user: null, meta: null, cred: null};
 
 async function api(action, payload = {}) {
-  if (!API_URL) return mock(action, payload);
+  if (!API_URL) {
+    if (!M) throw new Error('尚未設定 API_URL：請用記事本打開 index.html，在最上方 const API_URL = \'\' 的引號中貼上 Apps Script 網頁應用程式網址（結尾是 /exec）');
+    return mock(action, payload);
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL))
+    throw new Error('API_URL 格式不對：應該是 https://script.google.com/macros/s/……/exec');
   const res = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
     body: JSON.stringify(Object.assign({action}, S.cred || {}, payload))});
   const j = await res.json();
@@ -593,7 +598,10 @@ const store = {
 function forget() { try { localStorage.removeItem('cm_login'); sessionStorage.removeItem('cm_login'); sessionStorage.removeItem('cm_pin'); } catch (_) {} }
 
 let NAMES = [];
-if (!API_URL) {
+if (!API_URL && !M) {
+  $('#demoBar').textContent = '尚未設定 API_URL：請在 index.html 最上方貼上 Apps Script 網頁應用程式網址，否則無法登入。';
+  $('#demoBar').classList.remove('hidden');
+} else if (!API_URL) {
   $('#demoBar').classList.remove('hidden');
   $('#demoHint').innerHTML = '展示模式通關碼：<b>demo</b>　管理者 Amber 的 PIN：<b>demo</b>';
 }
