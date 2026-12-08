@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個管師業務量填報系統｜佳里奇美醫院</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f3ef; --surface:#fcfcfb; --surface-2:#f0efea; --line:#e2e0d9; --grid:#ebe9e3;
+  --text:#1b1b1a; --text-2:#52514e; --muted:#85837d;
+  --accent:#0f6e6a; --accent-ink:#ffffff; --accent-soft:#e2f0ee;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --warn:#b26a00; --warn-bg:#fff4dd; --bad:#c23934; --bad-bg:#fde8e7; --good:#1d7f3a; --good-bg:#e5f4e8;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#33332f; --grid:#2a2a27;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8d85;
+    --accent:#3fb0a8; --accent-ink:#0b1514; --accent-soft:#16302d;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --warn:#f0b04a; --warn-bg:#2f2513; --bad:#ef7470; --bad-bg:#341a19; --good:#5cc27a; --good-bg:#15291b;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--text-2)}
+nav button.on{background:var(--accent);color:var(--accent-ink)}
+.who{font-size:13px;color:var(--text-2);display:flex;gap:8px;align-items:center}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+.demo{background:var(--warn-bg);color:var(--warn);font-size:13px;text-align:center;padding:6px}
+h2{font-size:20px;margin:28px 0 4px}
+.sub{color:var(--text-2);margin:0 0 16px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0 18px}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--text-2);gap:4px}
+input,select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-height:38px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:var(--surface-2);color:var(--text)}
+.btn.sm{padding:5px 10px;font-size:13px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.tag.good{background:var(--good-bg);color:var(--good)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+/* login */
+.login{max-width:380px;margin:9vh auto 0}
+.login .card{padding:28px}
+.login label{display:block;font-size:13px;color:var(--text-2);margin:14px 0 4px}
+.login input{width:100%}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.login .remember{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);margin-top:16px;cursor:pointer}
+.login .remember input{width:auto;min-height:0;margin:0}
+.hint{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7}
+/* form */
+.prog{margin-bottom:18px}
+.prog-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog-h h3{margin:0;font-size:17px}
+.prog-h .tag{margin-left:auto}
+table.f{width:100%;border-collapse:collapse}
+table.f th{font-size:12px;font-weight:500;color:var(--muted);text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+table.f th:first-child{text-align:left}
+table.f td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:middle}
+table.f td.name{min-width:200px}
+table.f td.name small{display:block;color:var(--muted);font-size:12px}
+table.f td.num{text-align:right;color:var(--text-2);font-variant-numeric:tabular-nums;width:92px}
+table.f td.in{width:150px}
+table.f input{width:130px;text-align:right;font-variant-numeric:tabular-nums}
+table.f input.chg{border-color:var(--accent);background:var(--accent-soft)}
+.calc{display:inline-block;width:130px;text-align:right;padding:8px 10px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.flag{font-size:12px;color:var(--warn);display:block;text-align:right}
+.savebar{position:sticky;bottom:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 -4px 20px rgba(0,0,0,.06);flex-wrap:wrap}
+.savebar input{flex:1;min-width:220px}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:18px}
+.kpi{cursor:pointer;transition:border-color .15s}
+.kpi:hover,.kpi.on{border-color:var(--accent)}
+.kpi .t{font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;gap:8px}
+.kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.kpi .v small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.kpi .d{font-size:12px;margin-top:2px;color:var(--text-2)}
+.kpi svg{display:block;margin-top:8px}
+.up{color:var(--good)} .down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+.chart-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.chart-h h3{margin:0;font-size:16px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--text-2);margin-left:auto}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:5}
+.tip b{font-variant-numeric:tabular-nums}
+.tip .sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tablewrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+table.t th{color:var(--muted);font-weight:500;background:var(--surface)}
+table.t th:first-child,table.t td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+table.t tr.total td{font-weight:700;border-top:1px solid var(--line)}
+table.t td.empty{color:var(--muted)}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 18px;overflow-x:auto}
+.subnav button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--text-2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.subnav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .grow{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.off{color:var(--muted);text-decoration:line-through}
+.chip.add{border-style:dashed;color:var(--accent)}
+table.t tr.muted td{color:var(--muted)}
+table.t td.l,table.t th.l{text-align:left}
+.mv{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:28px;height:26px;cursor:pointer;padding:0;line-height:1}
+.mv:disabled{opacity:.3;cursor:default}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--text-2)}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--text);width:min(560px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:22px 24px;display:flex;flex-direction:column;max-height:90vh}
+dialog h3{margin:0 0 10px;font-size:18px}
+#dlgBody{overflow-y:auto;padding-right:4px}
+.fld{margin:12px 0}
+.fld>label{display:block;font-size:13px;color:var(--text-2);margin-bottom:4px;font-weight:500}
+.fld input[type=text],.fld input[type=email],.fld input[type=password],.fld input[type=month],.fld select,.fld textarea{width:100%}
+.fld textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font:inherit;color:inherit;resize:vertical}
+.fld .help{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.fld.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.fld.row2>div>label{display:block;font-size:13px;color:var(--text-2);margin-bottom:4px;font-weight:500}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.checks input{width:auto;min-height:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:8px 6px;cursor:pointer;font-size:14px;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tok{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+.tok:hover{border-color:var(--accent)}
+.preview{font-size:13px;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:6px;color:var(--text-2)}
+.preview.bad{background:var(--bad-bg);color:var(--bad)}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px;line-height:1.6}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.switch input{width:auto;min-height:0}
+.conf-grid{display:grid;gap:4px;max-width:640px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:50}
+.loading{opacity:.55;pointer-events:none}
+.hidden{display:none!important}
+.mref{display:none!important}
+#tab-form{padding-bottom:20px}
+@media (max-width:720px){
+  nav{margin-left:0;width:100%}
+  table.f td.num,table.f th:not(:first-child):not(:nth-child(2)){display:none}
+  table.f td.name{min-width:0}
+  .mref{display:block!important;color:var(--text-2)!important}
+  table.f input,.calc{width:96px}
+  table.f td.in{width:110px}
+}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo hidden">展示模式：使用 2019–2026 歷史資料與範例人員，資料只存在這個頁面，重新整理就會消失。</div>
+
+<!-- 登入 -->
+<section id="loginView" class="login">
+  <div class="card">
+    <div class="brand">個管師業務量填報系統<small>佳里奇美醫院</small></div>
+    <!-- 第 1 步：共用通關碼 -->
+    <form id="codeForm">
+      <label>全組共用通關碼</label>
+      <input id="code" type="password" autocomplete="off" required placeholder="請向管理者詢問">
+      <div class="err" id="codeErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px">下一步</button>
+    </form>
+    <!-- 第 2 步：選姓名 -->
+    <form id="loginForm" class="hidden">
+      <label>我是</label>
+      <select id="name" required style="width:100%"></select>
+      <div id="pinWrap" class="hidden">
+        <label>管理者PIN</label><input id="pin" type="password" autocomplete="current-password">
+      </div>
+      <label class="remember"><input type="checkbox" id="remember" checked> 記住這台裝置（下次直接進入）</label>
+      <div class="err" id="loginErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px">進入填報</button>
+      <button type="button" class="link" id="backCode" style="margin-top:12px;font-size:13px">← 重新輸入通關碼</button>
+    </form>
+    <div class="hint" id="demoHint"></div>
+  </div>
+</section>
+
+<!-- 主畫面 -->
+<div id="app" class="hidden">
+<header><div class="bar">
+  <div class="brand">個管師業務量<small>佳里奇美醫院</small></div>
+  <nav id="tabs">
+    <button data-tab="form" class="on">月報填寫</button>
+    <button data-tab="dash">業務量儀表板</button>
+    <button data-tab="admin" class="hidden" id="adminTab">後台管理</button>
+  </nav>
+  <div class="who"><span id="whoName"></span><button class="link" id="logout">切換使用者</button></div>
+</div></header>
+
+<div class="wrap">
+
+<!-- 填報 -->
+<section id="tab-form">
+  <h2>月報填寫</h2>
+  <p class="sub">填當月數值，不是累計。灰色欄位由系統自動計算；「累計」欄位已預帶上月數字，請改成本月月底的數字。</p>
+  <div class="filters">
+    <label>月份<input type="month" id="fMonth"></label>
+    <span class="tag" id="fStatus"></span>
+  </div>
+  <div id="fBody"></div>
+  <div class="savebar">
+    <span id="fChanged" class="tag">尚未修改</span>
+    <input id="fReason" placeholder="修改原因（已鎖定月份必填，例如：肝炎補申報）" class="hidden">
+    <button class="btn" id="fSave" disabled>儲存</button>
+  </div>
+</section>
+
+<!-- 儀表板 -->
+<section id="tab-dash" class="hidden">
+  <h2>業務量儀表板</h2>
+  <p class="sub" id="dSub"></p>
+  <div class="filters">
+    <label>年度制
+      <select id="dYearType"><option value="cal">曆年（1–12 月）</option><option value="fy">計畫年（10–9 月）</option></select>
+    </label>
+    <label>年度<select id="dYear"></select></label>
+    <label>計畫<select id="dProg"></select></label>
+    <label>指標<select id="dInd"></select></label>
+  </div>
+  <div class="kpis" id="dKpis"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="chart-h"><h3 id="cTitle"></h3>
+        <div class="legend"><span><i style="background:var(--s1)"></i><span id="lgThis"></span></span><span><i style="background:var(--muted)"></i><span id="lgLast"></span></span></div>
+      </div>
+      <div class="chart" id="cMain"></div>
+    </div>
+    <div class="card">
+      <div class="chart-h"><h3>年度報表</h3><span class="sub" style="margin:0" id="tNote"></span>
+        <button class="btn ghost sm" id="tCsv" style="margin-left:auto">匯出 CSV</button></div>
+      <div class="tablewrap" id="tYear"></div>
+    </div>
+    <div class="card">
+      <div class="chart-h"><h3>個管師業務量</h3><span class="sub" style="margin:0">計入業務量的指標加總，依個管師 × 月份</span>
+        <button class="btn ghost sm" id="pCsv" style="margin-left:auto">匯出 CSV</button></div>
+      <div class="tablewrap" id="tPerson"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 後台 -->
+<section id="tab-admin" class="hidden">
+  <h2>後台管理</h2>
+  <div class="subnav" id="subnav">
+    <button data-sub="progress" class="on">填報進度</button>
+    <button data-sub="staff">人員</button>
+    <button data-sub="inds">計畫與指標</button>
+    <button data-sub="conf">系統設定</button>
+  </div>
+  <div id="sub-progress">
+  <p class="sub">確認數字無誤後按「確認鎖定」；鎖定後個管師要修改必須填原因，所有修改都會留下紀錄。</p>
+  <div class="filters">
+    <label>月份<input type="month" id="aMonth"></label>
+    <button class="btn ghost" id="aRemind">寄提醒信給未完成者</button>
+    <button class="btn ghost" id="aRaw">下載完整長格式資料（Power BI 用）</button>
+  </div>
+  <div class="card"><div class="tablewrap" id="aProgress"></div></div>
+  <h2 style="font-size:17px">修訂紀錄</h2>
+  <div class="card"><div class="tablewrap" id="aHistory"></div></div>
+  </div>
+  <div id="sub-staff" class="hidden"></div>
+  <div id="sub-inds" class="hidden"></div>
+  <div id="sub-conf" class="hidden"></div>
+</section>
+
+<!-- 編輯視窗 -->
+<dialog id="dlg">
+  <form id="dlgForm" novalidate>
+    <h3 id="dlgTitle"></h3>
+    <div id="dlgBody"></div>
+    <div class="err" id="dlgErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost" id="dlgCancel">取消</button>
+      <button class="btn" id="dlgOk">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 設定 ===================== */
+// 部署 Code.gs 後，把網頁應用程式網址貼在這裡；留空 = 展示模式
+const API_URL = '';
+
+/* ===================== 展示資料（由轉檔程式產生） ===================== */
+const DEMO = null;
+
+/* ===================== 小工具 ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = v => v == null || v === '' || isNaN(v) ? '—' : Number(v).toLocaleString('zh-TW', {maximumFractionDigits: 1});
+const pad = n => String(n).padStart(2, '0');
+const shiftYm = (ym, k) => { const [y, m] = ym.split('-').map(Number); const t = y * 12 + m - 1 + k; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
+const nowYm = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const roc = ym => { const [y, m] = ym.split('-'); return `${y - 1911}/${m}`; };
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + text], {type: 'text/csv;charset=utf-8'}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csv = rows => rows.map(r => r.map(c => /[",\n]/.test(String(c ?? '')) ? `"${String(c).replace(/"/g, '""')}"` : (c ?? '')).join(',')).join('\n');
+
+/* ===================== API（真實 / 展示） ===================== */
+let S = {user: null, meta: null, cred: null};
+
+async function api(action, payload = {}) {
+  if (!API_URL) return mock(action, payload);
+  const res = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({action}, S.cred || {}, payload))});
+  const j = await res.json();
+  if (!j.ok) {
+    if (S.user && /通關碼|找不到這位使用者/.test(j.error)) { forget(); alert(j.error + '\n請重新選擇。'); location.reload(); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
+/* ---- 展示模式：在瀏覽器裡模擬 Code.gs 的行為 ---- */
+const M = (() => {
+  if (!DEMO) return null;
+  const staff = [
+    {姓名: 'Amber', 角色: 'admin', 負責計畫: 'ALL', 管理者PIN: 'demo', Email: '', 啟用: 'Y'},
+    {姓名: 'DM個管師', 角色: 'cm', 負責計畫: 'DM', Email: 'a@example.com', 啟用: 'Y'},
+    {姓名: 'DKD個管師', 角色: 'cm', 負責計畫: 'DKD', Email: 'b@example.com', 啟用: 'Y'},
+    {姓名: '腎臟個管師', 角色: 'cm', 負責計畫: 'CKD,ESRD', Email: 'c@example.com', 啟用: 'Y'},
+    {姓名: '肝炎結核個管師', 角色: 'cm', 負責計畫: 'HEP,TB', Email: '', 啟用: 'Y'},
+    {姓名: '出院準備個管師', 角色: 'cm', 負責計畫: 'DP', Email: 'e@example.com', 啟用: 'Y'},
+    {姓名: '安寧共照個管師', 角色: 'cm', 負責計畫: 'PC', Email: 'f@example.com', 啟用: 'Y'},
+    {姓名: '肺癌ICOPE個管師', 角色: 'cm', 負責計畫: 'LUNG,ICOPE', Email: 'g@example.com', 啟用: 'Y'},
+  ];
+  DEMO.indicators.forEach(i => i.排序 = Number(i.排序));
+  DEMO.programs.forEach(p => p.排序 = Number(p.排序));
+  const indBy = {}; DEMO.indicators.forEach(i => indBy[i.指標代碼] = i);
+  const rec = DEMO.records.map(([ym, c, v, cum]) => ({年月: ym, 指標代碼: c, 計畫代碼: indBy[c].計畫代碼, 個管師: '歷史彙整', 數值: v, 版本: 1, 有效: 'Y', 來源: cum ? '累計匯入' : '歷史'}));
+  return {staff, rec, indBy, locks: {}, config: {共用通關碼: 'demo', 填報網址: '', PowerBI金鑰: ''}};
+})();
+// 展示模式：人員負責的計畫（ALL = 所有啟用中計畫）
+function progsOf(s) {
+  return String(s.負責計畫).trim().toUpperCase() === 'ALL' ? DEMO.programs.filter(p => p.啟用 === 'Y').map(p => p.計畫代碼)
+    : String(s.負責計畫).split(/[,，、\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+}
+
+function activeInds(ym) {
+  return S.meta.indicators.filter(i => S.meta.programs.some(p => p.code === i.計畫代碼) &&
+    (!i.生效起 || i.生效起 <= ym) && (!i.生效迄 || i.生效迄 >= ym));
+}
+
+function evalFormula(f, vals) {
+  const e = String(f).replace(/[A-Z][A-Z0-9_]*/g, t => '(' + (vals[t] !== undefined && vals[t] !== '' ? Number(vals[t]) : 0) + ')');
+  if (!/^[0-9+\-*/(). ]+$/.test(e)) throw new Error('計算式不合法：' + f);
+  const v = Function('"use strict";return(' + e + ')')();
+  if (typeof v !== 'number' || !isFinite(v)) throw new Error('計算結果不是數字');
+  return Math.round(v * 100) / 100;
+}
+function calcAll(inds, vals) {
+  const out = {}, list = inds.filter(i => i.類型 === '計算' && i.計算式);
+  for (let pass = 0; pass < Math.max(list.length, 1); pass++) {
+    let changed = false;
+    list.forEach(i => {
+      const toks = String(i.計算式).match(/[A-Z][A-Z0-9_]*/g) || [];
+      if (!toks.some(t => vals[t] !== undefined && vals[t] !== '')) return;
+      let v; try { v = evalFormula(i.計算式, vals); } catch (_) { return; }
+      if (out[i.指標代碼] !== v) { out[i.指標代碼] = vals[i.指標代碼] = v; changed = true; }
+    });
+    if (!changed) break;
+  }
+  return out;
+}
+
+/** 指標檢查（與 Code.gs 的 validateIndicator_ 相同規則） */
+function validateIndicator(r, isNew, byCode, progCodes) {
+  const code = r.指標代碼;
+  if (!/^[A-Z][A-Z0-9_]{1,29}$/.test(code)) return '指標代碼請用英文大寫、數字、底線，英文開頭（例如 LUNG_FIRST）';
+  if (isNew && byCode[code]) return '指標代碼 ' + code + ' 已存在';
+  if (!progCodes.includes(r.計畫代碼)) return '計畫不存在';
+  if (!String(r.指標名稱 || '').trim()) return '請填指標名稱';
+  if (!String(r.單位 || '').trim()) return '請填單位';
+  if (!['填報', '計算', '累計'].includes(r.類型)) return '類型必須是 填報／計算／累計';
+  if (r.生效起 && r.生效迄 && r.生效起 > r.生效迄) return '生效起 不能晚於 最後填報月份';
+  if (r.類型 !== '計算') return '';
+  const f = String(r.計算式 || '').replace(/\s+/g, '');
+  if (!f) return '計算型指標要填計算式';
+  if (!/^[A-Z0-9_+\-*/().]+$/.test(f)) return '計算式只能有指標代碼、數字、+ - * / ( )';
+  const toks = f.match(/[A-Z][A-Z0-9_]*/g) || [];
+  if (!toks.length) return '計算式至少要引用一個指標';
+  for (const t of toks) {
+    if (t === code) return '計算式不能引用自己';
+    if (!byCode[t]) return '計算式中的 ' + t + ' 不存在';
+    if (byCode[t].計畫代碼 !== r.計畫代碼) return '計算式只能引用同一計畫的指標（' + t + ' 屬於 ' + byCode[t].計畫代碼 + '）';
+  }
+  const graph = {};
+  Object.keys(byCode).forEach(c => graph[c] = byCode[c].類型 === '計算' ? (String(byCode[c].計算式).match(/[A-Z][A-Z0-9_]*/g) || []) : []);
+  graph[code] = toks;
+  const seen = {}, stack = {};
+  const dfs = c => { if (stack[c]) return true; if (seen[c]) return false; seen[c] = stack[c] = true; const bad = (graph[c] || []).some(dfs); stack[c] = false; return bad; };
+  if (dfs(code)) return '計算式形成循環引用，請檢查';
+  try { const v = {}; toks.forEach(t => v[t] = 1); evalFormula(f, v); } catch (_) { return '計算式語法錯誤'; }
+  return '';
+}
+
+async function mock(action, p) {
+  await new Promise(r => setTimeout(r, 150));
+  const c = Object.assign({}, S.cred, p);
+  const checkCode = () => { if (c.code !== M.config.共用通關碼) throw new Error('通關碼錯誤（可能已更換，請向管理者詢問）'); };
+  const auth = () => {
+    checkCode();
+    const s = M.staff.find(x => x.姓名 === c.name && x.啟用 === 'Y');
+    if (!s) throw new Error('找不到這位使用者，可能已停用，請重新選擇');
+    if (s.角色 === 'admin' && c.pin !== s.管理者PIN) throw new Error('管理者PIN 錯誤');
+    return {姓名: s.姓名, 角色: s.角色, Email: s.Email, programs: progsOf(s)};
+  };
+  const pname = x => (DEMO.programs.find(q => q.計畫代碼 === x) || {}).計畫名稱 || x;
+  const valid = () => M.rec.filter(r => r.有效 === 'Y');
+  if (action === 'names') {
+    checkCode();
+    return M.staff.filter(s => s.啟用 === 'Y').map(s => ({姓名: s.姓名, 角色: s.角色, 計畫: s.角色 === 'admin' ? '管理者' : progsOf(s).map(pname).join('、')}));
+  }
+  if (action === 'login') {
+    const u = auth();
+    return {user: u, meta: {
+      programs: DEMO.programs.filter(x => x.啟用 === 'Y').sort((a, b) => a.排序 - b.排序).map(x => ({code: x.計畫代碼, name: x.計畫名稱, yearType: x.年度制, mine: u.programs.includes(x.計畫代碼)})),
+      indicators: DEMO.indicators.slice().sort((a, b) => a.排序 - b.排序), staff: []}};
+  }
+  const u = auth();
+  if (action === 'getMonth') {
+    const ym = p.ym, prev = shiftYm(ym, -1), ly = shiftYm(ym, -12), o = {ym, mine: {}, prevMine: {}, progPrev: {}, progLastYear: {}, locks: M.locks[ym] || {}}, hist = {};
+    valid().filter(r => u.programs.includes(r.計畫代碼) && !(r.來源 === '累計匯入' && r.年月 !== ym)).forEach(r => {
+      if (r.年月 === ym && r.個管師 === u.姓名) o.mine[r.指標代碼] = r.數值;
+      if (r.年月 === ym && r.個管師 === '歷史彙整') hist[r.指標代碼] = r.數值;
+      if (r.年月 === prev && r.個管師 === u.姓名) o.prevMine[r.指標代碼] = r.數值;
+      if (r.年月 === prev) o.progPrev[r.指標代碼] = (o.progPrev[r.指標代碼] || 0) + r.數值;
+      if (r.年月 === ly) o.progLastYear[r.指標代碼] = (o.progLastYear[r.指標代碼] || 0) + r.數值;
+    });
+    for (const c in hist) if (o.mine[c] === undefined) o.mine[c] = hist[c];
+    return o;
+  }
+  if (action === 'save') {
+    const inds = activeInds(p.ym), lk = M.locks[p.ym] || {};
+    for (const c in p.values) {
+      const i = M.indBy[c];
+      if (!u.programs.includes(i.計畫代碼)) throw new Error('沒有填報權限：' + i.計畫代碼);
+      if (lk[i.計畫代碼] === '已鎖定' && !p.reason && u.角色 !== 'admin') throw new Error(i.計畫代碼 + ' 本月已鎖定，修改請填寫原因');
+    }
+    const cur = {}, hr = {}; valid().forEach(r => { if (r.年月 !== p.ym) return; if (r.個管師 === u.姓名) cur[r.指標代碼] = r; else if (r.個管師 === '歷史彙整' && u.programs.includes(r.計畫代碼)) hr[r.指標代碼] = r; });
+    for (const c in hr) if (!cur[c]) cur[c] = hr[c];
+    const merged = {}; for (const c in cur) merged[c] = cur[c].數值;
+    for (const c in p.values) { if (p.values[c] === '') delete merged[c]; else merged[c] = Number(p.values[c]); }
+    const calc = calcAll(inds.filter(i => u.programs.includes(i.計畫代碼)), merged);
+    const all = Object.assign({}, p.values, calc); let changed = 0;
+    for (const c in all) {
+      const v = all[c] === '' ? null : Number(all[c]), old = cur[c];
+      if (old && v === old.數值) continue; if (!old && v === null) continue;
+      if (old) old.有效 = 'N';
+      if (v !== null) M.rec.push({年月: p.ym, 指標代碼: c, 計畫代碼: M.indBy[c].計畫代碼, 個管師: u.姓名, 數值: v, 版本: old ? old.版本 + 1 : 1, 有效: 'Y',
+        來源: M.indBy[c].類型 === '計算' ? '計算' : '填報', 修改原因: old ? p.reason : '', 時間: new Date().toLocaleString('zh-TW')});
+      changed++;
+    }
+    return {changed, calc};
+  }
+  if (action === 'dashboard') {
+    const wl = {}; S.meta.indicators.forEach(i => { if (i.計入業務量 === 'Y') wl[i.指標代碼] = 1; });
+    const all = u.角色 === 'admin', agg = {}, per = {};
+    valid().forEach(r => {
+      if (!all && !u.programs.includes(r.計畫代碼)) return;
+      const k = r.年月 + '|' + r.指標代碼; agg[k] = (agg[k] || 0) + r.數值;
+      if (wl[r.指標代碼] && (all || r.個管師 === u.姓名)) { const pk = r.年月 + '|' + r.個管師 + '|' + r.計畫代碼; per[pk] = (per[pk] || 0) + r.數值; }
+    });
+    return {records: Object.entries(agg).map(([k, v]) => [...k.split('|'), v]), workload: Object.entries(per).map(([k, v]) => [...k.split('|'), v])};
+  }
+  if (u.角色 !== 'admin') throw new Error('需要管理者權限');
+  if (action === 'progress') {
+    const need = {}; activeInds(p.ym).filter(i => i.類型 !== '計算').forEach(i => need[i.計畫代碼] = (need[i.計畫代碼] || 0) + 1);
+    const filled = {}; valid().forEach(r => { if (r.年月 === p.ym && r.來源 !== '計算') filled[r.計畫代碼 + '|' + r.個管師] = (filled[r.計畫代碼 + '|' + r.個管師] || 0) + 1; });
+    const lk = M.locks[p.ym] || {}, out = [];
+    M.staff.filter(s => s.角色 !== 'admin' && s.啟用 === 'Y').forEach(s => progsOf(s).forEach(pr => need[pr] && out.push({計畫代碼: pr, 個管師: s.姓名, Email: s.Email, 已填: filled[pr + '|' + s.姓名] || 0, 應填: need[pr], 狀態: lk[pr] || '未確認'})));
+    return out;
+  }
+  if (action === 'setLock') { (M.locks[p.ym] = M.locks[p.ym] || {})[p.program] = p.status; return true; }
+  if (action === 'remind') {
+    const todo = (await mock('progress', p)).filter(x => x.已填 < x.應填);
+    return {sent: new Set(todo.filter(x => x.Email).map(x => x.Email)).size, noMail: [...new Set(todo.filter(x => !x.Email).map(x => x.個管師))]};
+  }
+  if (action === 'settings') {
+    const ui = {}, us = {}; M.rec.forEach(r => { ui[r.指標代碼] = (ui[r.指標代碼] || 0) + 1; us[r.個管師] = (us[r.個管師] || 0) + 1; });
+    return {
+      staff: M.staff.map(s => ({姓名: s.姓名, 角色: s.角色, 負責計畫: s.負責計畫, Email: s.Email, 啟用: s.啟用, 有PIN: !!s.管理者PIN, 筆數: us[s.姓名] || 0})),
+      programs: DEMO.programs.map(x => Object.assign({}, x)),
+      indicators: DEMO.indicators.map(i => Object.assign({}, i, {筆數: ui[i.指標代碼] || 0})),
+      config: Object.assign({}, M.config)};
+  }
+  if (action === 'saveStaff') {
+    const r = p.row, orig = (p.original || '').trim(), name = String(r.姓名 || '').trim(), role = r.角色 || 'cm';
+    if (!name) throw new Error('請填姓名');
+    if (name === '歷史彙整') throw new Error('「歷史彙整」是系統保留名稱');
+    if (M.staff.some(s => s.姓名 === name && s.姓名 !== orig)) throw new Error('姓名「' + name + '」已存在，請加註以區分（例如 王小明-內科）');
+    const progs = String(r.負責計畫 || '').split(/[,，、\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+    if (!progs.includes('ALL')) progs.forEach(x => { if (!DEMO.programs.some(q => q.計畫代碼 === x)) throw new Error('沒有這個計畫：' + x); });
+    if (role === 'cm' && !progs.length) throw new Error('個管師至少要負責一個計畫');
+    const old = M.staff.find(s => s.姓名 === orig), newPin = String(r.管理者PIN || '').trim(), pin = newPin || (old && old.管理者PIN) || '';
+    if (role === 'admin' && !pin) throw new Error('管理者需要設定管理者PIN');
+    if (newPin && newPin.length < 4) throw new Error('管理者PIN 至少 4 碼');
+    const active = r.啟用 === 'N' ? 'N' : 'Y';
+    if (!M.staff.filter(s => s.啟用 === 'Y' && s.角色 === 'admin' && s.姓名 !== orig).length + (role === 'admin' && active === 'Y' ? 1 : 0)) throw new Error('至少要保留一位啟用中的管理者');
+    const row = {姓名: name, 角色: role, 負責計畫: progs.join(','), 管理者PIN: role === 'admin' ? pin : '', Email: String(r.Email || '').trim(), 啟用: active};
+    if (old) Object.assign(old, row); else M.staff.push(row);
+    let renamed = 0;
+    if (old && orig !== name) M.rec.forEach(x => { if (x.個管師 === orig) { x.個管師 = name; renamed++; } });
+    return {renamed};
+  }
+  if (action === 'saveProgram') {
+    const r = p.row, code = String(r.計畫代碼 || '').trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9]{1,11}$/.test(code)) throw new Error('計畫代碼請用 2-12 個英文大寫或數字，英文開頭（例如 LUNG）');
+    if (!String(r.計畫名稱 || '').trim()) throw new Error('請填計畫名稱');
+    const old = DEMO.programs.find(x => x.計畫代碼 === code);
+    if (p.isNew && old) throw new Error('計畫代碼 ' + code + ' 已存在');
+    const row = {計畫代碼: code, 計畫名稱: r.計畫名稱.trim(), 啟用: r.啟用 === 'N' ? 'N' : 'Y', 年度制: String(r.年度制).startsWith('計畫年') ? '計畫年(10-9月)' : '曆年'};
+    if (old) Object.assign(old, row); else DEMO.programs.push(Object.assign(row, {排序: Math.max(...DEMO.programs.map(x => x.排序)) + 1}));
+    return true;
+  }
+  if (action === 'saveIndicator') {
+    const r = Object.assign({}, p.row, {指標代碼: String(p.row.指標代碼 || '').trim().toUpperCase()});
+    const err = validateIndicator(r, p.isNew, M.indBy, DEMO.programs.map(x => x.計畫代碼));
+    if (err) throw new Error(err);
+    const old = M.indBy[r.指標代碼];
+    if (old && old.計畫代碼 !== r.計畫代碼 && M.rec.some(x => x.指標代碼 === r.指標代碼)) throw new Error('這個指標已有資料，不能改到其他計畫；請在新計畫新增指標');
+    const row = {計畫代碼: r.計畫代碼, 指標代碼: r.指標代碼, 指標名稱: r.指標名稱.trim(), 單位: r.單位.trim(), 類型: r.類型,
+      計算式: r.類型 === '計算' ? String(r.計算式).replace(/\s+/g, '') : '', 計入業務量: r.計入業務量 === 'Y' ? 'Y' : 'N',
+      生效起: r.生效起 || '', 生效迄: r.生效迄 || '', 說明: (r.說明 || '').trim()};
+    if (old) Object.assign(old, row);
+    else {
+      row.排序 = Math.max(0, ...DEMO.indicators.filter(i => i.計畫代碼 === r.計畫代碼).map(i => i.排序)) + 0.5;
+      DEMO.indicators.push(row); M.indBy[row.指標代碼] = row;
+      DEMO.indicators.sort((a, b) => a.排序 - b.排序).forEach((i, k) => i.排序 = k + 1);
+    }
+    return true;
+  }
+  if (action === 'reorderIndicators') {
+    const slots = DEMO.indicators.filter(i => p.codes.includes(i.指標代碼)).map(i => i.排序).sort((a, b) => a - b);
+    p.codes.forEach((c, k) => M.indBy[c].排序 = slots[k]);
+    return true;
+  }
+  if (action === 'saveConfig') {
+    const it = p.items;
+    if ('共用通關碼' in it && String(it.共用通關碼).trim().length < 4) throw new Error('共用通關碼至少 4 碼');
+    if (it.PowerBI金鑰 && String(it.PowerBI金鑰).trim().length < 12) throw new Error('PowerBI金鑰 至少 12 碼（建議英數混合）');
+    for (const k of ['共用通關碼', '填報網址', 'PowerBI金鑰']) if (k in it) M.config[k] = String(it[k] || '').trim();
+    return true;
+  }
+  if (action === 'history') return M.rec.filter(r => r.版本 > 1 && r.來源 !== '計算').reverse().map(r => ({年月: r.年月, 指標代碼: r.指標代碼, 個管師: r.個管師, 數值: r.數值, 版本: r.版本, 修改原因: r.修改原因, 時間: r.時間}));
+  throw new Error('未知動作');
+}
+
+/* ===================== 登入（共用通關碼 + 選姓名） ===================== */
+// 通關碼與姓名存在這台裝置（localStorage）；管理者PIN 只存到關閉分頁為止（sessionStorage）
+const store = {
+  get() { try { const c = JSON.parse(localStorage.getItem('cm_login') || 'null') || JSON.parse(sessionStorage.getItem('cm_login') || 'null'); if (c) c.pin = sessionStorage.getItem('cm_pin') || ''; return c; } catch (_) { return null; } },
+  set(c, remember) {
+    try {
+      const keep = {code: c.code, name: c.name};
+      (remember ? localStorage : sessionStorage).setItem('cm_login', JSON.stringify(keep));
+      if (c.pin) sessionStorage.setItem('cm_pin', c.pin);
+    } catch (_) {}
+  },
+};
+function forget() { try { localStorage.removeItem('cm_login'); sessionStorage.removeItem('cm_login'); sessionStorage.removeItem('cm_pin'); } catch (_) {} }
+
+let NAMES = [];
+if (!API_URL) {
+  $('#demoBar').classList.remove('hidden');
+  $('#demoHint').innerHTML = '展示模式通關碼：<b>demo</b>　管理者 Amber 的 PIN：<b>demo</b>';
+}
+
+$('#codeForm').onsubmit = async e => {
+  e.preventDefault(); $('#codeErr').textContent = '';
+  const code = $('#code').value.trim();
+  try {
+    S.cred = {code};
+    NAMES = await api('names', {code});
+    $('#name').innerHTML = '<option value="">請選擇姓名</option>' +
+      NAMES.map(n => `<option value="${esc(n.姓名)}">${esc(n.姓名)}　（${esc(n.計畫)}）</option>`).join('');
+    $('#codeForm').classList.add('hidden'); $('#loginForm').classList.remove('hidden');
+  } catch (err) { $('#codeErr').textContent = err.message; }
+};
+$('#name').onchange = () => {
+  const n = NAMES.find(x => x.姓名 === $('#name').value);
+  $('#pinWrap').classList.toggle('hidden', !(n && n.角色 === 'admin'));
+};
+$('#backCode').onclick = () => { $('#loginForm').classList.add('hidden'); $('#codeForm').classList.remove('hidden'); $('#loginErr').textContent = ''; };
+
+async function doLogin(cred, remember) {
+  S.cred = cred;
+  const d = await api('login', cred);
+  S.user = d.user; S.meta = d.meta;
+  store.set(cred, remember);
+  start();
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  if (!$('#name').value) { $('#loginErr').textContent = '請選擇姓名'; return; }
+  try { await doLogin({code: S.cred.code, name: $('#name').value, pin: $('#pin').value.trim()}, $('#remember').checked); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+};
+$('#logout').onclick = () => {
+  forget();
+  if (API_URL) return location.reload();
+  // 展示模式：不重新整理，保留剛才在後台改的設定
+  S.user = S.meta = null; $('#app').classList.add('hidden'); $('#loginView').classList.remove('hidden');
+  $('#loginForm').classList.add('hidden'); $('#codeForm').classList.remove('hidden');
+  $('#code').value = ''; $('#pin').value = ''; $('#codeErr').textContent = ''; $('#loginErr').textContent = '';
+};
+
+// 開啟時：這台裝置記得的話直接進入
+(async () => {
+  const c = store.get();
+  if (!c) return;
+  $('#loginView').classList.add('loading');
+  try { await doLogin(c, !!localStorage.getItem('cm_login')); }
+  catch (err) {
+    // 管理者 PIN 沒記住：停在選姓名那步，只要再輸入 PIN
+    $('#code').value = c.code;
+    try {
+      await $('#codeForm').onsubmit(new Event('submit'));
+      $('#name').value = c.name; $('#name').onchange();
+      if (/PIN/.test(err.message)) { $('#pin').focus(); } else { $('#loginErr').textContent = err.message; }
+    } catch (_) { forget(); }
+  } finally { $('#loginView').classList.remove('loading'); }
+})();
+
+function start() {
+  $('#loginView').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#whoName').textContent = `${S.user.姓名}（${ROLE[S.user.角色] ? ROLE[S.user.角色].replace('（只看儀表板）', '') : ''}）`;
+  $('#adminTab').classList.toggle('hidden', S.user.角色 !== 'admin');
+  S.dash = null; SET = null; SUB = 'progress';
+  document.querySelector('[data-tab=form]').classList.remove('hidden');
+  showTab('form');
+  const last = shiftYm(nowYm(), -1);
+  $('#fMonth').value = last; $('#aMonth').value = last;
+  rebuildMaps();
+  const myProgs = S.meta.programs.filter(p => p.mine);
+  if (!myProgs.length) { document.querySelector('[data-tab=form]').classList.add('hidden'); showTab('dash'); }
+  else loadForm();
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['form', 'dash', 'admin'].forEach(x => $('#tab-' + x).classList.toggle('hidden', x !== t));
+  if (t === 'dash') loadDash();
+  if (t === 'admin') showSub(SUB);
+}
+
+/* ===================== 填報 ===================== */
+let F = null;
+$('#fMonth').onchange = loadForm;
+
+async function loadForm() {
+  const ym = $('#fMonth').value; if (!ym) return;
+  $('#fBody').classList.add('loading');
+  try { F = await api('getMonth', {ym}); } catch (e) { toast(e.message); return; } finally { $('#fBody').classList.remove('loading'); }
+  F.edit = {};
+  const inds = activeInds(ym).filter(i => S.user.programs.includes(i.計畫代碼));
+  const progs = S.meta.programs.filter(p => p.mine);
+  const anyLocked = progs.some(p => F.locks[p.code] === '已鎖定');
+  const filled = inds.filter(i => i.類型 !== '計算' && F.mine[i.指標代碼] !== undefined).length;
+  const need = inds.filter(i => i.類型 !== '計算').length;
+  $('#fStatus').className = 'tag ' + (filled >= need ? 'good' : filled ? 'warn' : '');
+  $('#fStatus').textContent = `${roc(ym)} 已填 ${filled} / ${need} 項`;
+  $('#fReason').classList.toggle('hidden', !anyLocked && !Object.keys(F.mine).length);
+  $('#fBody').innerHTML = progs.map(p => {
+    const list = inds.filter(i => i.計畫代碼 === p.code);
+    if (!list.length) return '';
+    const st = F.locks[p.code] || '未確認';
+    return `<div class="card prog"><div class="prog-h"><h3>${esc(p.name)}</h3>
+      <span class="tag ${st === '已鎖定' ? 'bad' : ''}">${st === '已鎖定' ? '已鎖定（修改需填原因）' : '可填寫'}</span></div>
+      <table class="f"><thead><tr><th>指標</th><th>本月（我）</th><th>上月（我）</th><th>上月（全計畫）</th><th class="ly">去年同月（全計畫）</th></tr></thead>
+      <tbody>${list.map(rowHtml).join('')}</tbody></table></div>`;
+  }).join('') || '<div class="card">本月沒有需要填寫的計畫。</div>';
+  document.querySelectorAll('#fBody input').forEach(inp => inp.oninput = onInput);
+  refreshCalc(); updateSaveBar();
+}
+
+function rowHtml(i) {
+  const c = i.指標代碼, mine = F.mine[c], isCalc = i.類型 === '計算';
+  let val = mine ?? '';
+  const pre = i.類型 === '累計' && mine === undefined && F.prevMine[c] !== undefined;
+  if (pre) val = F.prevMine[c];
+  const input = isCalc ? `<span class="calc" id="calc-${c}">${fmt(mine)}</span>`
+    : `<input type="number" inputmode="decimal" min="0" step="any" data-code="${c}" value="${esc(val)}" ${pre ? 'data-pre="1"' : ''} placeholder="—">`;
+  const mref = `<small class="mref">上月 ${fmt(F.prevMine[c] ?? F.progPrev[c])}・去年同月 ${fmt(F.progLastYear[c])}</small>`;
+  return `<tr><td class="name">${esc(i.指標名稱)}${mref}<small>${esc(i.單位)}${i.類型 !== '填報' ? '・' + esc(i.類型) : ''}${i.計入業務量 === 'Y' ? '・計入業務量' : ''}${i.說明 ? '・' + esc(i.說明) : ''}</small></td>
+    <td class="in">${input}<span class="flag" id="flag-${c}"></span></td>
+    <td class="num">${fmt(F.prevMine[c])}</td><td class="num">${fmt(F.progPrev[c])}</td><td class="num ly">${fmt(F.progLastYear[c])}</td></tr>`;
+}
+
+function onInput(e) {
+  const inp = e.target, c = inp.dataset.code, orig = F.mine[c];
+  const v = inp.value;
+  const same = (orig === undefined && v === '') || (orig !== undefined && v !== '' && Number(v) === orig);
+  if (same && !inp.dataset.pre) delete F.edit[c]; else F.edit[c] = v;
+  inp.classList.toggle('chg', !same || !!inp.dataset.pre);
+  // 與上月相比差異大時提醒
+  const ref = F.prevMine[c] ?? F.progPrev[c];
+  const fl = $('#flag-' + c);
+  if (v !== '' && ref > 0 && Math.abs(Number(v) - ref) / ref > 0.5 && S.indBy[c].類型 !== '累計') fl.textContent = `與上月 ${fmt(ref)} 差異 ${Math.round((Number(v) - ref) / ref * 100)}%，請確認`;
+  else fl.textContent = '';
+  refreshCalc(); updateSaveBar();
+}
+
+function refreshCalc() {
+  const vals = Object.assign({}, F.mine);
+  document.querySelectorAll('#fBody input').forEach(i => { if (i.value !== '') vals[i.dataset.code] = Number(i.value); else delete vals[i.dataset.code]; });
+  const out = calcAll(activeInds($('#fMonth').value).filter(i => S.user.programs.includes(i.計畫代碼)), vals);
+  for (const c in out) { const el = $('#calc-' + c); if (el) el.textContent = fmt(out[c]); }
+}
+
+function updateSaveBar() {
+  // 預帶的累計值也一起存
+  document.querySelectorAll('#fBody input[data-pre]').forEach(i => { if (!(i.dataset.code in F.edit) && i.value !== '') F.edit[i.dataset.code] = i.value; });
+  const n = Object.keys(F.edit).length;
+  $('#fChanged').textContent = n ? `${n} 項待儲存` : '尚未修改';
+  $('#fChanged').className = 'tag ' + (n ? 'warn' : '');
+  $('#fSave').disabled = !n;
+}
+
+$('#fSave').onclick = async () => {
+  const btn = $('#fSave'); btn.disabled = true; btn.textContent = '儲存中…';
+  try {
+    const r = await api('save', {ym: $('#fMonth').value, values: F.edit, reason: $('#fReason').value});
+    toast(`已儲存 ${r.changed} 項`); $('#fReason').value = '';
+    await loadForm(); S.dash = null;
+  } catch (e) { toast(e.message, 4000); btn.disabled = false; }
+  btn.textContent = '儲存';
+};
+
+/* ===================== 儀表板 ===================== */
+async function loadDash() {
+  if (!S.dash) {
+    $('#tab-dash').classList.add('loading');
+    try { S.dash = await api('dashboard', {from: '2022-01', to: '2099-12'}); } catch (e) { toast(e.message); return; } finally { $('#tab-dash').classList.remove('loading'); }
+    const m = {}; S.dash.records.forEach(([ym, c, v]) => (m[c] = m[c] || {})[ym] = v); S.dash.map = m;
+    const yrs = [...new Set(S.dash.records.map(r => +r[0].slice(0, 4)))].sort((a, b) => b - a);
+    if (!yrs.includes(new Date().getFullYear())) yrs.unshift(new Date().getFullYear());
+    $('#dYear').innerHTML = yrs.map(y => `<option value="${y}">${y}（${y - 1911}年）</option>`).join('');
+    const visible = S.meta.programs.filter(p => S.user.角色 === 'admin' || p.mine);
+    $('#dProg').innerHTML = visible.map(p => `<option value="${p.code}">${esc(p.name)}</option>`).join('');
+    ['dYearType', 'dYear', 'dInd'].forEach(id => $('#' + id).onchange = renderDash);
+    $('#dProg').onchange = () => { fillInds(); syncYearType(); renderDash(); };
+    fillInds(); syncYearType();
+  }
+  renderDash();
+}
+
+function syncYearType() {
+  const p = S.meta.programs.find(x => x.code === $('#dProg').value);
+  $('#dYearType').value = p && String(p.yearType).startsWith('計畫年') ? 'fy' : 'cal';
+}
+
+function fillInds() {
+  const p = $('#dProg').value, has = S.dash.map;
+  const list = S.meta.indicators.filter(i => i.計畫代碼 === p && has[i.指標代碼]);
+  list.sort((a, b) => (b.計入業務量 === 'Y') - (a.計入業務量 === 'Y') || a.排序 - b.排序);
+  $('#dInd').innerHTML = list.map(i => `<option value="${i.指標代碼}">${esc(i.指標名稱)}${i.生效迄 ? '（舊制）' : ''}</option>`).join('');
+}
+
+// 依年度制列出 12 個月
+function months(year, fy) {
+  return fy ? Array.from({length: 12}, (_, k) => shiftYm(`${year - 1}-10`, k)) : Array.from({length: 12}, (_, k) => `${year}-${pad(k + 1)}`);
+}
+const mLabel = ym => +ym.slice(5) + '月';
+const val = (c, ym) => S.dash.map[c]?.[ym];
+const sum = arr => arr.reduce((a, v) => a + (v ?? 0), 0);
+const isCum = c => S.indBy[c]?.類型 === '累計';
+
+function renderDash() {
+  const fy = $('#dYearType').value === 'fy', year = +$('#dYear').value, prog = $('#dProg').value, ind = $('#dInd').value;
+  const ms = months(year, fy), lms = months(year - 1, fy);
+  const yl = fy ? `${year - 1912}/10–${year - 1911}/09 計畫年` : `${year - 1911} 年`;
+  const lastData = [...ms].reverse().find(m => S.meta.programs.some(p => S.meta.indicators.some(i => i.計畫代碼 === p.code && i.計入業務量 === 'Y' && val(i.指標代碼, m) != null)));
+  $('#dSub').textContent = `${yl}　資料至 ${lastData ? roc(lastData) : '—'}　卡片數字為「計入業務量」指標的年度累計，與去年同期相比`;
+
+  // KPI：每計畫一張
+  const visible = S.meta.programs.filter(p => S.user.角色 === 'admin' || p.mine);
+  $('#dKpis').innerHTML = visible.map(p => {
+    const wl = S.meta.indicators.filter(i => i.計畫代碼 === p.code && i.計入業務量 === 'Y').map(i => i.指標代碼);
+    const series = ms.map(m => wl.some(c => val(c, m) != null) ? sum(wl.map(c => val(c, m))) : null);
+    const last = lms.map(m => wl.some(c => val(c, m) != null) ? sum(wl.map(c => val(c, m))) : null);
+    const n = series.filter(v => v != null).length;
+    if (!n && !last.some(v => v != null)) return '';
+    const ytd = sum(series), lytd = sum(last.slice(0, series.findLastIndex(v => v != null) + 1));
+    const d = lytd ? (ytd - lytd) / lytd : null;
+    const unit = S.indBy[wl[0]]?.單位 || '';
+    return `<div class="card kpi ${p.code === prog ? 'on' : ''}" data-p="${p.code}">
+      <div class="t"><span>${esc(p.name)}</span><span>${n ? `${+ms[0].slice(5)}–${+ms[series.findLastIndex(v => v != null)].slice(5)} 月` : ''}</span></div>
+      <div class="v">${fmt(ytd)}<small>${esc(unit)}</small></div>
+      <div class="d">${d == null ? '去年同期無資料' : `<span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}%</span> vs 去年同期 ${fmt(lytd)}`}</div>
+      ${spark(series, last)}</div>`;
+  }).join('');
+  document.querySelectorAll('.kpi').forEach(k => k.onclick = () => { $('#dProg').value = k.dataset.p; fillInds(); syncYearType(); renderDash(); });
+
+  // 主圖
+  const i = S.indBy[ind];
+  $('#cTitle').textContent = i ? `${S.progName[prog]}｜${i.指標名稱}（${i.單位}）` : '—';
+  $('#lgThis').textContent = fy ? `${year - 1911} 計畫年` : `${year - 1911} 年`;
+  $('#lgLast').textContent = fy ? `${year - 1912} 計畫年` : `${year - 1912} 年`;
+  lineChart($('#cMain'), ms.map(mLabel), [
+    {name: $('#lgThis').textContent, color: 'var(--s1)', data: ms.map(m => val(ind, m) ?? null)},
+    {name: $('#lgLast').textContent, color: 'var(--muted)', data: lms.map(m => val(ind, m) ?? null), dash: true},
+  ], i?.單位 || '');
+
+  // 年度報表（舊報表格式：指標 × 月）
+  const inds = S.meta.indicators.filter(x => x.計畫代碼 === prog && ms.some(m => val(x.指標代碼, m) != null));
+  const head = ['指標', ...ms.map(mLabel), '年度合計'];
+  const body = inds.map(x => {
+    const vs = ms.map(m => val(x.指標代碼, m));
+    const tot = isCum(x.指標代碼) ? '（累計）' : (vs.some(v => v != null) ? sum(vs) : null);
+    return [x.指標名稱 + (x.計入業務量 === 'Y' ? ' ★' : ''), ...vs, tot];
+  });
+  S.yearCsv = {name: `${S.progName[prog]}_${yl}.csv`, rows: [head, ...body.map(r => r.map(v => v ?? ''))]};
+  $('#tNote').textContent = `${S.progName[prog]}・${yl}　★ = 計入業務量`;
+  $('#tYear').innerHTML = inds.length ? `<table class="t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    body.map(r => `<tr>${r.map((v, k) => k ? `<td class="${v == null ? 'empty' : ''}">${typeof v === 'string' ? v : fmt(v)}</td>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    : '<p class="sub">這個年度沒有資料。</p>';
+
+  // 個管師業務量
+  const pm = {};
+  S.dash.workload.forEach(([ym, person, pr, v]) => { if (!ms.includes(ym)) return; const k = person + '｜' + (S.progName[pr] || pr); (pm[k] = pm[k] || {})[ym] = (pm[k][ym] || 0) + v; });
+  const keys = Object.keys(pm).sort((a, b) => a.startsWith('歷史') - b.startsWith('歷史') || a.localeCompare(b, 'zh-Hant'));
+  const ph = ['個管師｜計畫', ...ms.map(mLabel), '合計'];
+  const prow = keys.map(k => [k, ...ms.map(m => pm[k][m] ?? null), sum(ms.map(m => pm[k][m]))]);
+  const tot = ['合計', ...ms.map(m => keys.some(k => pm[k][m] != null) ? sum(keys.map(k => pm[k][m])) : null), sum(prow.map(r => r[r.length - 1]))];
+  S.personCsv = {name: `個管師業務量_${yl}.csv`, rows: [ph, ...prow, tot].map(r => r.map(v => v ?? ''))};
+  $('#tPerson').innerHTML = keys.length ? `<table class="t"><thead><tr>${ph.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    [...prow, tot].map((r, ri) => `<tr class="${ri === prow.length ? 'total' : ''}">${r.map((v, k) => k ? `<td class="${v == null ? 'empty' : ''}">${fmt(v)}</td>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <p class="hint">「歷史彙整」是系統上線前從舊報表匯入的數字，沒有區分個管師；上線後每位個管師各自填報，這裡就會分開列出。</p>`
+    : '<p class="sub">這個年度還沒有個管師填報資料。</p>';
+}
+$('#tCsv').onclick = () => S.yearCsv && download(S.yearCsv.name, csv(S.yearCsv.rows));
+$('#pCsv').onclick = () => S.personCsv && download(S.personCsv.name, csv(S.personCsv.rows));
+
+/* ---- 圖表（純 SVG） ---- */
+function spark(a, b) {
+  const W = 220, H = 40, all = [...a, ...b].filter(v => v != null), max = Math.max(...all, 1), min = Math.min(...all, 0);
+  const x = k => 2 + k * (W - 4) / 11, y = v => H - 3 - (v - min) / (max - min || 1) * (H - 6);
+  const path = s => { let d = '', pen = false; s.forEach((v, k) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; }); return d; };
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${path(b)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+    <path d="${path(a)}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+
+function lineChart(el, labels, series, unit) {
+  const W = 1000, H = 300, L = 52, R = 16, T = 14, B = 30;
+  const all = series.flatMap(s => s.data).filter(v => v != null);
+  if (!all.length) { el.innerHTML = '<p class="sub">這個年度沒有資料。</p>'; return; }
+  const max = niceMax(Math.max(...all) * 1.08);
+  const x = k => L + k * (W - L - R) / (labels.length - 1), y = v => T + (1 - v / max) * (H - T - B);
+  const ticks = Array.from({length: 5}, (_, k) => max * k / 4);
+  const path = d => { let s = '', pen = false; d.forEach((v, k) => { if (v == null) { pen = false; return; } s += (pen ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; }); return s; };
+  const lastIdx = d => d.findLastIndex(v => v != null);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(' vs '))}">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>
+      <text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmt(t)}</text>`).join('')}
+    ${labels.map((l, k) => `<text x="${x(k)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${l}</text>`).join('')}
+    <line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-2)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    ${series.slice().reverse().map(s => `<path d="${path(s.data)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`).join('')}
+    ${series.map((s, si) => s.data.map((v, k) => v == null ? '' : `<circle cx="${x(k)}" cy="${y(v)}" r="${si ? 3 : 4}" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`).join('')).join('')}
+    ${(() => { const s = series[0], k = lastIdx(s.data); return k < 0 ? '' : `<text x="${x(k)}" y="${y(s.data[k]) - 12}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">${fmt(s.data[k])}</text>`; })()}
+    <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>
+  </svg><div class="tip"></div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = svg.querySelector('#xh');
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    const k = Math.max(0, Math.min(labels.length - 1, Math.round((px - L) / ((W - L - R) / (labels.length - 1)))));
+    xh.setAttribute('x1', x(k)); xh.setAttribute('x2', x(k)); xh.setAttribute('visibility', 'visible');
+    const a = series[0].data[k], b = series[1].data[k];
+    const d = a != null && b ? ` <span class="${a >= b ? 'up' : 'down'}">${a >= b ? '▲' : '▼'}${Math.abs((a - b) / b * 100).toFixed(1)}%</span>` : '';
+    tip.innerHTML = `<div style="color:var(--muted);margin-bottom:2px">${labels[k]}</div>` + series.map(s => `<div><span class="sw" style="background:${s.color}"></span>${s.name}　<b>${fmt(s.data[k])}</b> ${unit}</div>`).join('') + (d ? `<div style="margin-top:2px">年增${d}</div>` : '');
+    tip.style.display = 'block';
+    const tx = x(k) / W * r.width, tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(tx - tw / 2, 0), r.width - tw) + 'px'; tip.style.top = '0px';
+  };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
+}
+
+/* ===================== 後台 ===================== */
+$('#aMonth').onchange = loadAdmin;
+async function loadAdmin() {
+  const ym = $('#aMonth').value;
+  $('#tab-admin').classList.add('loading');
+  try {
+    const [pg, hist] = await Promise.all([api('progress', {ym}), api('history')]);
+    const byProg = {};
+    pg.forEach(r => (byProg[r.計畫代碼] = byProg[r.計畫代碼] || []).push(r));
+    $('#aProgress').innerHTML = `<table class="t"><thead><tr><th>計畫</th><th style="text-align:left">個管師</th><th>進度</th><th>月結狀態</th><th></th></tr></thead><tbody>${
+      Object.entries(byProg).map(([p, rows]) => rows.map((r, k) => {
+        const done = r.已填 >= r.應填, lk = r.狀態 === '已鎖定';
+        return `<tr><td>${k ? '' : esc(S.progName[p] || p)}</td><td style="text-align:left">${esc(r.個管師)}</td>
+        <td><span class="tag ${done ? 'good' : r.已填 ? 'warn' : 'bad'}">${done ? '✓ 已完成' : r.已填 ? '◐ 填寫中' : '✕ 未填'} ${r.已填}/${r.應填}</span></td>
+        <td>${k ? '' : `<span class="tag ${lk ? 'bad' : ''}">${lk ? '🔒 已鎖定' : '未確認'}</span>`}</td>
+        <td>${k ? '' : `<button class="btn ${lk ? 'ghost' : ''} sm" data-lock="${p}" data-st="${lk ? '未確認' : '已鎖定'}">${lk ? '解除鎖定' : '確認鎖定'}</button>`}</td></tr>`;
+      }).join('')).join('')}</tbody></table>`;
+    document.querySelectorAll('[data-lock]').forEach(b => b.onclick = async () => {
+      try { await api('setLock', {ym, program: b.dataset.lock, status: b.dataset.st}); loadAdmin(); } catch (e) { toast(e.message); }
+    });
+    $('#aHistory').innerHTML = hist.length ? `<table class="t"><thead><tr><th>年月</th><th style="text-align:left">指標</th><th style="text-align:left">個管師</th><th>新數值</th><th>版本</th><th style="text-align:left">原因</th><th>時間</th></tr></thead><tbody>${
+      hist.map(h => `<tr><td>${roc(h.年月)}</td><td style="text-align:left">${esc(S.progName[S.indBy[h.指標代碼]?.計畫代碼] || '')}｜${esc(S.indBy[h.指標代碼]?.指標名稱 || h.指標代碼)}</td><td style="text-align:left">${esc(h.個管師)}</td><td>${fmt(h.數值)}</td><td>v${h.版本}</td><td style="text-align:left">${esc(h.修改原因 || '—')}</td><td>${esc(typeof h.時間 === 'string' && h.時間.includes('T') ? new Date(h.時間).toLocaleString('zh-TW') : h.時間)}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="sub" style="margin:0">目前沒有修改紀錄。</p>';
+  } catch (e) { toast(e.message); } finally { $('#tab-admin').classList.remove('loading'); }
+}
+$('#aRemind').onclick = async () => {
+  if (!confirm(`要寄提醒信給 ${roc($('#aMonth').value)} 尚未填完的個管師嗎？`)) return;
+  try {
+    const r = await api('remind', {ym: $('#aMonth').value});
+    toast((API_URL ? `已寄出 ${r.sent} 封提醒信` : `展示模式：會寄給 ${r.sent} 位個管師`) +
+      (r.noMail.length ? `；${r.noMail.join('、')} 沒有 Email，請口頭提醒` : ''), 5000);
+  } catch (e) { toast(e.message); }
+};
+$('#aRaw').onclick = async () => {
+  const d = S.dash || await api('dashboard', {from: '2022-01', to: '2099-12'});
+  const rows = [['年月', '年', '月', '計畫代碼', '計畫名稱', '指標代碼', '指標名稱', '單位', '計入業務量', '數值']];
+  d.records.sort().forEach(([ym, c, v]) => { const i = S.indBy[c] || {}; rows.push([ym, ym.slice(0, 4), +ym.slice(5), i.計畫代碼, S.progName[i.計畫代碼], c, i.指標名稱, i.單位, i.計入業務量, v]); });
+  download(`個管業務量_長格式_${nowYm()}.csv`, csv(rows));
+};
+
+/* ===================== 後台：設定管理（人員／計畫與指標／系統設定） ===================== */
+let SET = null, SUB = 'progress', SELPROG = null;
+const ROLE = {cm: '個管師', admin: '管理者', viewer: '主管（只看儀表板）'};
+const TYPE_HELP = {
+  填報: '個管師每月直接輸入當月數字。',
+  累計: '例如案管人數：每月填月底的總數，系統會預帶上個月的數字；Power BI 取最後一個月，不會重複加總。',
+  計算: '由系統依計算式自動算出，個管師不用填（例如 總量 = 新收 + 追蹤）。',
+};
+
+document.querySelectorAll('#subnav button').forEach(b => b.onclick = () => showSub(b.dataset.sub));
+async function showSub(x) {
+  SUB = x;
+  document.querySelectorAll('#subnav button').forEach(b => b.classList.toggle('on', b.dataset.sub === x));
+  ['progress', 'staff', 'inds', 'conf'].forEach(k => $('#sub-' + k).classList.toggle('hidden', k !== x));
+  if (x === 'progress') return loadAdmin();
+  $('#tab-admin').classList.add('loading');
+  try { SET = await api('settings'); renderSub(); } catch (e) { toast(e.message); }
+  finally { $('#tab-admin').classList.remove('loading'); }
+}
+function renderSub() { ({staff: renderStaff, inds: renderInds, conf: renderConf})[SUB]?.(); }
+
+function rebuildMaps() {
+  S.progName = {}; S.meta.programs.forEach(p => S.progName[p.code] = p.name);
+  (SET?.programs || []).forEach(p => { if (!S.progName[p.計畫代碼]) S.progName[p.計畫代碼] = p.計畫名稱; });
+  S.indBy = {}; S.meta.indicators.forEach(i => S.indBy[i.指標代碼] = i);
+}
+// 儲存設定後：重新讀設定與 meta，讓填報頁、儀表板也立即套用
+async function afterSave(msg) {
+  SET = await api('settings');
+  const d = await api('login'); S.user = d.user; S.meta = d.meta; rebuildMaps();
+  S.dash = null;
+  renderSub(); toast(msg || '已儲存');
+}
+
+/* ---------- 共用編輯視窗 ---------- */
+let DLG_SAVE = null;
+function openDlg(title, html, onSave, okText = '儲存') {
+  $('#dlgTitle').textContent = title; $('#dlgBody').innerHTML = html; $('#dlgErr').textContent = '';
+  $('#dlgOk').textContent = okText; $('#dlgOk').disabled = false;
+  DLG_SAVE = onSave; $('#dlg').showModal();
+  const first = $('#dlgBody').querySelector('input:not([readonly]):not([type=checkbox]):not([type=radio]),select,textarea');
+  if (first) first.focus();
+}
+$('#dlgCancel').onclick = () => $('#dlg').close();
+$('#dlgForm').onsubmit = async e => {
+  e.preventDefault(); $('#dlgErr').textContent = ''; $('#dlgOk').disabled = true;
+  try { await DLG_SAVE(); $('#dlg').close(); } catch (err) { $('#dlgErr').textContent = err.message; }
+  finally { $('#dlgOk').disabled = false; }
+};
+const fv = id => ($('#' + id)?.value ?? '').trim();
+const radio = name => $(`#dlgBody input[name=${name}]:checked`)?.value || '';
+
+/* ---------- 人員 ---------- */
+function renderStaff() {
+  const pn = c => esc(SET.programs.find(p => p.計畫代碼 === c)?.計畫名稱 || c);
+  const list = SET.staff.slice().sort((a, b) => (b.啟用 === 'Y') - (a.啟用 === 'Y'));
+  $('#sub-staff').innerHTML = `
+    <div class="toolbar"><span class="grow sub" style="margin:0">共 ${list.length} 人，啟用 ${list.filter(s => s.啟用 === 'Y').length} 人。
+      填報頁的姓名選單、負責的計畫都依這裡設定。</span>
+      <button class="btn" id="addStaff">＋ 新增人員</button></div>
+    <div class="card"><div class="tablewrap"><table class="t"><thead><tr>
+      <th class="l">姓名</th><th class="l">角色</th><th class="l">負責計畫</th><th class="l">Email（催填信）</th><th>狀態</th><th>填報筆數</th><th></th>
+    </tr></thead><tbody>${list.map((s, k) => `<tr class="${s.啟用 === 'Y' ? '' : 'muted'}">
+      <td class="l"><b>${esc(s.姓名)}</b></td><td class="l">${ROLE[s.角色] || esc(s.角色)}</td>
+      <td class="l">${String(s.負責計畫).toUpperCase() === 'ALL' ? '全部計畫' : String(s.負責計畫).split(',').filter(Boolean).map(pn).join('、') || '—'}</td>
+      <td class="l">${esc(s.Email) || '<span class="tag warn">未填</span>'}</td>
+      <td>${s.啟用 === 'Y' ? '<span class="tag good">啟用</span>' : '<span class="tag">停用</span>'}</td>
+      <td>${fmt(s.筆數)}</td>
+      <td><button class="btn ghost sm" data-staff="${k}">編輯</button></td></tr>`).join('')}</tbody></table></div></div>
+    <p class="hint">・同一位個管師換負責的計畫：直接編輯、改勾選即可，過去的資料不受影響。<br>
+      ・有人離職、由新人接手：請「新增人員」並把舊的人員「停用」，不要直接改名，這樣個人業務量才不會混在一起。<br>
+      ・停用的人員不會出現在填報頁的姓名選單，但歷史資料會保留。</p>`;
+  $('#addStaff').onclick = () => staffDlg(null);
+  document.querySelectorAll('[data-staff]').forEach(b => b.onclick = () => staffDlg(list[+b.dataset.staff]));
+}
+
+function staffDlg(s) {
+  const isNew = !s, cur = s || {姓名: '', 角色: 'cm', 負責計畫: '', Email: '', 啟用: 'Y', 有PIN: false, 筆數: 0};
+  const mine = String(cur.負責計畫).toUpperCase().split(',').filter(Boolean);
+  const progs = SET.programs.slice().sort((a, b) => (b.啟用 === 'Y') - (a.啟用 === 'Y') || a.排序 - b.排序);
+  openDlg(isNew ? '新增人員' : '編輯人員：' + cur.姓名, `
+    <div class="fld"><label>姓名</label><input type="text" id="sName" value="${esc(cur.姓名)}" maxlength="30">
+      <div class="help">會顯示在填報頁的姓名選單，不可與其他人重複。</div><div id="sRenameWarn"></div></div>
+    <div class="fld"><label>角色</label><div class="seg">
+      ${Object.entries(ROLE).map(([k, v]) => `<label><input type="radio" name="sRole" value="${k}" ${cur.角色 === k ? 'checked' : ''}>${v.replace('（只看儀表板）', '')}</label>`).join('')}
+    </div><div class="help" id="sRoleHelp"></div></div>
+    <div class="fld" id="sProgWrap"><label>負責計畫</label><div class="checks">
+      ${progs.map(p => `<label><input type="checkbox" name="sProg" value="${p.計畫代碼}" ${mine.includes(p.計畫代碼) ? 'checked' : ''}>${esc(p.計畫名稱)}${p.啟用 === 'Y' ? '' : '（停用）'}</label>`).join('')}
+    </div></div>
+    <div class="fld"><label>Email</label><input type="email" id="sMail" value="${esc(cur.Email)}" placeholder="可留空；填了才收得到催填信"></div>
+    <div class="fld" id="sPinWrap"><label>管理者PIN</label><input type="password" id="sPin" autocomplete="new-password"
+      placeholder="${cur.有PIN ? '留空 = 不變更' : '至少 4 碼'}"><div class="help">只有管理者需要；進入後台時輸入。</div></div>
+    <div class="fld"><label class="switch"><input type="checkbox" id="sActive" ${cur.啟用 === 'Y' ? 'checked' : ''}> 啟用（停用後不會出現在姓名選單，歷史資料保留）</label></div>`,
+    async () => {
+      const role = radio('sRole');
+      const progs = role === 'admin' ? 'ALL' : [...document.querySelectorAll('#dlgBody input[name=sProg]:checked')].map(x => x.value).join(',');
+      const row = {姓名: fv('sName'), 角色: role, 負責計畫: progs, Email: fv('sMail'), 管理者PIN: fv('sPin'), 啟用: $('#sActive').checked ? 'Y' : 'N'};
+      const r = await api('saveStaff', {original: isNew ? '' : cur.姓名, row});
+      // 改到自己：更新本機登入資訊
+      if (!isNew && cur.姓名 === S.user.姓名) {
+        S.cred.name = row.姓名; if (row.管理者PIN) S.cred.pin = row.管理者PIN;
+        store.set(S.cred, !!localStorage.getItem('cm_login'));
+      }
+      await afterSave(r.renamed ? `已儲存，並更新 ${r.renamed} 筆過去的填報紀錄` : '已儲存');
+    });
+  const sync = () => {
+    const role = radio('sRole');
+    $('#sProgWrap').classList.toggle('hidden', role !== 'cm');
+    $('#sPinWrap').classList.toggle('hidden', role !== 'admin');
+    $('#sRoleHelp').textContent = {cm: '可填報自己負責的計畫，儀表板只看到自己的計畫。', admin: '可看所有計畫、後台管理與設定，需要管理者PIN。',
+      viewer: '例如主任、督導：不用填報，可看所有計畫的儀表板。'}[role];
+    const renamed = !isNew && fv('sName') && fv('sName') !== cur.姓名 && cur.筆數 > 0;
+    $('#sRenameWarn').innerHTML = renamed ? `<div class="warnbox">改名會把這個人過去 ${fmt(cur.筆數)} 筆填報紀錄一起改成新名字。
+      <b>如果是換人接手</b>，請按取消，改用「新增人員」並停用舊的人員。</div>` : '';
+  };
+  document.querySelectorAll('#dlgBody input[name=sRole]').forEach(x => x.onchange = sync);
+  $('#sName').oninput = sync; sync();
+}
+
+/* ---------- 計畫與指標 ---------- */
+function renderInds() {
+  const progs = SET.programs.slice().sort((a, b) => (b.啟用 === 'Y') - (a.啟用 === 'Y') || a.排序 - b.排序);
+  if (!SELPROG || !progs.some(p => p.計畫代碼 === SELPROG)) SELPROG = progs[0]?.計畫代碼;
+  const P = progs.find(p => p.計畫代碼 === SELPROG);
+  const inds = SET.indicators.filter(i => i.計畫代碼 === SELPROG).sort((a, b) => a.排序 - b.排序);
+  const now = nowYm();
+  const period = i => !i.生效起 && !i.生效迄 ? '一直有效' : `${i.生效起 ? roc(i.生效起) : '最早'} ～ ${i.生效迄 ? roc(i.生效迄) : '現在'}`;
+  const owners = SET.staff.filter(s => s.啟用 === 'Y' && s.角色 === 'cm' && String(s.負責計畫).split(',').includes(SELPROG)).map(s => s.姓名);
+  $('#sub-inds').innerHTML = `
+    <div class="chips">${progs.map(p => `<button class="chip ${p.計畫代碼 === SELPROG ? 'on' : ''} ${p.啟用 === 'Y' ? '' : 'off'}" data-prog="${p.計畫代碼}">${esc(p.計畫名稱)}</button>`).join('')}
+      <button class="chip add" id="addProg">＋ 新增計畫</button></div>
+    ${P ? `<div class="card">
+      <div class="toolbar">
+        <div class="grow"><b style="font-size:17px">${esc(P.計畫名稱)}</b> <span class="code">${P.計畫代碼}</span>
+          <span class="tag">${esc(P.年度制)}</span> ${P.啟用 === 'Y' ? '<span class="tag good">啟用</span>' : '<span class="tag">停用</span>'}
+          <div class="sub" style="margin:4px 0 0">負責人：${owners.length ? owners.map(esc).join('、') : '<span class="tag warn">尚未指定，請到「人員」設定</span>'}</div></div>
+        <button class="btn ghost sm" id="editProg">編輯計畫</button>
+        <button class="btn sm" id="addInd">＋ 新增指標</button>
+      </div>
+      <div class="tablewrap"><table class="t"><thead><tr>
+        <th class="l">順序</th><th class="l">指標名稱</th><th class="l">代碼</th><th class="l">類型</th><th class="l">單位</th>
+        <th>計入業務量</th><th class="l">生效期間</th><th>資料筆數</th><th></th>
+      </tr></thead><tbody>${inds.map((i, k) => {
+        const ended = i.生效迄 && i.生效迄 < now;
+        return `<tr class="${ended ? 'muted' : ''}">
+        <td class="l" style="white-space:nowrap"><button class="mv" data-mv="${k}" data-d="-1" ${k ? '' : 'disabled'} aria-label="上移">↑</button>
+          <button class="mv" data-mv="${k}" data-d="1" ${k < inds.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button></td>
+        <td class="l"><b>${esc(i.指標名稱)}</b>${i.說明 ? `<div class="sub" style="margin:0;font-size:12px">${esc(i.說明)}</div>` : ''}
+          ${i.類型 === '計算' ? `<div class="code">= ${esc(formulaText(i.計算式))}</div>` : ''}</td>
+        <td class="l code">${i.指標代碼}</td>
+        <td class="l"><span class="tag ${i.類型 === '計算' ? '' : i.類型 === '累計' ? 'warn' : 'good'}">${i.類型}</span></td>
+        <td class="l">${esc(i.單位)}</td>
+        <td>${i.計入業務量 === 'Y' ? '★' : ''}</td>
+        <td class="l">${ended ? '已停用（' + period(i) + '）' : period(i)}</td>
+        <td>${fmt(i.筆數)}</td>
+        <td><button class="btn ghost sm" data-ind="${i.指標代碼}">編輯</button></td></tr>`; }).join('') ||
+        '<tr><td colspan="9" class="l">這個計畫還沒有指標，按「＋ 新增指標」開始。</td></tr>'}</tbody></table></div>
+      <p class="hint">順序 = 填報頁上的顯示順序。★ = 計入個管師業務量。
+        指標定義改變時（例如改算法），建議把舊指標設定「最後填報月份」停用，再新增一個新指標，跨年比較才不會混淆。</p>
+    </div>` : ''}`;
+  document.querySelectorAll('[data-prog]').forEach(b => b.onclick = () => { SELPROG = b.dataset.prog; renderInds(); });
+  $('#addProg').onclick = () => progDlg(null);
+  if (!P) return;
+  $('#editProg').onclick = () => progDlg(P);
+  $('#addInd').onclick = () => indDlg(null);
+  document.querySelectorAll('[data-ind]').forEach(b => b.onclick = () => indDlg(SET.indicators.find(i => i.指標代碼 === b.dataset.ind)));
+  document.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
+    const k = +b.dataset.mv, j = k + +b.dataset.d, codes = inds.map(i => i.指標代碼);
+    [codes[k], codes[j]] = [codes[j], codes[k]];
+    try { await api('reorderIndicators', {codes}); await afterSave('已調整順序'); } catch (e) { toast(e.message); }
+  });
+}
+
+function formulaText(f) {
+  return String(f || '').replace(/[A-Z][A-Z0-9_]*/g, t => (SET?.indicators.find(i => i.指標代碼 === t) || S.indBy[t] || {}).指標名稱 || t)
+    .replace(/([+\-*/])/g, ' $1 ');
+}
+
+function progDlg(p) {
+  const isNew = !p, cur = p || {計畫代碼: '', 計畫名稱: '', 年度制: '曆年', 啟用: 'Y'};
+  openDlg(isNew ? '新增計畫' : '編輯計畫：' + cur.計畫名稱, `
+    <div class="fld"><label>計畫名稱</label><input type="text" id="pName" value="${esc(cur.計畫名稱)}" maxlength="30"></div>
+    <div class="fld"><label>計畫代碼</label>${isNew
+      ? `<input type="text" id="pCode" maxlength="12" placeholder="例如 SMOKE" style="text-transform:uppercase"><div class="help">英文大寫或數字，2–12 碼，建立後不能修改（Power BI 用來對應資料）。</div>`
+      : `<div class="code" style="padding:6px 0">${cur.計畫代碼}（建立後不能修改）</div>`}</div>
+    <div class="fld"><label>年度制</label><div class="seg">
+      <label><input type="radio" name="pYear" value="曆年" ${String(cur.年度制).startsWith('計畫年') ? '' : 'checked'}>曆年（1–12 月）</label>
+      <label><input type="radio" name="pYear" value="計畫年(10-9月)" ${String(cur.年度制).startsWith('計畫年') ? 'checked' : ''}>計畫年（10–9 月）</label>
+    </div><div class="help">決定儀表板預設用哪一種年度累計。</div></div>
+    <div class="fld"><label class="switch"><input type="checkbox" id="pActive" ${cur.啟用 === 'Y' ? 'checked' : ''}> 啟用（停用後不會出現在填報頁與儀表板，資料保留）</label></div>
+    ${isNew ? '<div class="warnbox">建立後請：① 在這個計畫新增指標　② 到「人員」勾選負責的個管師</div>' : ''}`,
+    async () => {
+      await api('saveProgram', {isNew, row: {計畫代碼: isNew ? fv('pCode').toUpperCase() : cur.計畫代碼, 計畫名稱: fv('pName'),
+        年度制: radio('pYear'), 啟用: $('#pActive').checked ? 'Y' : 'N', 排序: cur.排序}});
+      if (isNew) SELPROG = fv('pCode').toUpperCase();
+      await afterSave(isNew ? '已新增計畫' : '已儲存');
+    });
+}
+
+function indDlg(i) {
+  const isNew = !i;
+  const cur = i || {計畫代碼: SELPROG, 指標代碼: SELPROG + '_', 指標名稱: '', 單位: '人次', 類型: '填報', 計算式: '', 計入業務量: 'N', 生效起: nowYm(), 生效迄: '', 說明: '', 筆數: 0};
+  const others = SET.indicators.filter(x => x.計畫代碼 === cur.計畫代碼 && x.指標代碼 !== cur.指標代碼).sort((a, b) => a.排序 - b.排序);
+  openDlg(isNew ? '新增指標' : '編輯指標：' + cur.指標名稱, `
+    ${!isNew && cur.筆數 ? `<div class="warnbox">這個指標已有 ${fmt(cur.筆數)} 筆資料。改名稱、單位、說明會套用到所有月份；
+      改計算式只影響之後儲存的月份，過去的數字不會重算。<b>如果定義改變</b>，建議設定「最後填報月份」停用它，再新增一個新指標。</div>` : ''}
+    <div class="fld"><label>指標名稱</label><input type="text" id="iName" value="${esc(cur.指標名稱)}" maxlength="40" placeholder="例如 首篩人數"></div>
+    <div class="fld"><label>指標代碼</label>${isNew
+      ? `<input type="text" id="iCode" value="${esc(cur.指標代碼)}" maxlength="30" style="text-transform:uppercase">
+         <div class="help">英文大寫、數字、底線，建立後不能修改。建議用計畫代碼開頭，例如 ${esc(SELPROG)}_FIRST。</div>`
+      : `<div class="code" style="padding:6px 0">${cur.指標代碼}（建立後不能修改）</div>`}</div>
+    <div class="fld"><label>類型</label><div class="seg">
+      ${['填報', '累計', '計算'].map(t => `<label><input type="radio" name="iType" value="${t}" ${cur.類型 === t ? 'checked' : ''}>${t}</label>`).join('')}
+    </div><div class="help" id="iTypeHelp"></div></div>
+    <div class="fld" id="iFormulaWrap"><label>計算式</label>
+      <input type="text" id="iFormula" value="${esc(cur.計算式)}" placeholder="點下方的指標加入，例如 ${others[0]?.指標代碼 || 'A'}+${others[1]?.指標代碼 || 'B'}" style="font-family:ui-monospace,Menlo,monospace">
+      <div class="toks">${others.map(o => `<button type="button" class="tok" data-tok="${o.指標代碼}">${esc(o.指標名稱)}</button>`).join('')}
+        ${['+', '-', '*', '/', '(', ')'].map(o => `<button type="button" class="tok" data-op="${o}">${o}</button>`).join('')}
+        <button type="button" class="tok" data-clear="1">清除</button></div>
+      <div class="preview" id="iPreview"></div></div>
+    <div class="fld row2">
+      <div><label>單位</label><input type="text" id="iUnit" value="${esc(cur.單位)}" list="unitList" maxlength="10">
+        <datalist id="unitList"><option>人</option><option>人次</option><option>件</option><option>次</option></datalist></div>
+      <div><label>&nbsp;</label><label class="switch" style="padding-top:8px"><input type="checkbox" id="iWl" ${cur.計入業務量 === 'Y' ? 'checked' : ''}> ★ 計入個管師業務量</label></div>
+    </div>
+    <div class="fld row2">
+      <div><label>開始填報月份</label><input type="month" id="iFrom" value="${esc(cur.生效起)}"><div class="help">留空 = 一直都有</div></div>
+      <div><label>最後填報月份（停用）</label><input type="month" id="iTo" value="${esc(cur.生效迄)}"><div class="help">留空 = 持續使用</div></div>
+    </div>
+    <div class="fld"><label>說明（顯示在填報頁指標名稱下方）</label><textarea id="iNote" rows="2" maxlength="120" placeholder="例如：填申報次數，非金額">${esc(cur.說明)}</textarea></div>`,
+    async () => {
+      const row = collect();
+      const byCode = Object.fromEntries(SET.indicators.map(x => [x.指標代碼, x]));
+      const err = validateIndicator(row, isNew, byCode, SET.programs.map(p => p.計畫代碼));
+      if (err) throw new Error(err);
+      await api('saveIndicator', {isNew, row});
+      await afterSave(isNew ? '已新增指標' : '已儲存');
+    });
+  function collect() {
+    return {計畫代碼: cur.計畫代碼, 指標代碼: isNew ? fv('iCode').toUpperCase() : cur.指標代碼, 指標名稱: fv('iName'),
+      單位: fv('iUnit'), 類型: radio('iType'), 計算式: fv('iFormula').toUpperCase(), 計入業務量: $('#iWl').checked ? 'Y' : 'N',
+      生效起: fv('iFrom'), 生效迄: fv('iTo'), 說明: fv('iNote')};
+  }
+  const sync = () => {
+    const t = radio('iType');
+    $('#iTypeHelp').textContent = TYPE_HELP[t];
+    $('#iFormulaWrap').classList.toggle('hidden', t !== '計算');
+    if (t === '計算') {
+      const row = collect(), byCode = Object.fromEntries(SET.indicators.map(x => [x.指標代碼, x]));
+      const err = row.計算式 ? validateIndicator(row, isNew, byCode, SET.programs.map(p => p.計畫代碼)) : '';
+      const fErr = /計算式|循環/.test(err) ? err : '';
+      $('#iPreview').className = 'preview' + (fErr ? ' bad' : '');
+      $('#iPreview').textContent = !row.計算式 ? '尚未設定計算式' : fErr || ('= ' + formulaText(row.計算式));
+    }
+  };
+  const ins = s => { const f = $('#iFormula'); f.value = f.value.trim() + s; sync(); };
+  document.querySelectorAll('#dlgBody [data-tok]').forEach(b => b.onclick = () => {
+    const f = $('#iFormula').value.trim(); ins((f && !/[+\-*/(]$/.test(f) ? '+' : '') + b.dataset.tok);
+  });
+  document.querySelectorAll('#dlgBody [data-op]').forEach(b => b.onclick = () => ins(b.dataset.op));
+  $('#dlgBody [data-clear]').onclick = () => { $('#iFormula').value = ''; sync(); };
+  document.querySelectorAll('#dlgBody input[name=iType]').forEach(x => x.onchange = sync);
+  $('#iFormula').oninput = sync; sync();
+}
+
+/* ---------- 系統設定 ---------- */
+function renderConf() {
+  const c = SET.config, url = k => API_URL && k ? `${API_URL}?action=powerbi&key=${encodeURIComponent(k)}` : '';
+  $('#sub-conf').innerHTML = `<div class="card conf-grid">
+    <div class="fld"><label>全組共用通關碼</label><input type="text" id="cCode" value="${esc(c.共用通關碼)}" maxlength="40">
+      <div class="help">個管師第一次打開填報網頁時輸入。<b>改掉後，所有裝置都要重新輸入新的通關碼</b>（有人離職或外流時使用）。</div></div>
+    <div class="fld"><label>填報網址</label><input type="text" id="cUrl" value="${esc(c.填報網址)}" placeholder="https://xxx.github.io/…">
+      <div class="help">GitHub Pages 的網址，會放進催填信裡。</div></div>
+    <div class="fld"><label>Power BI 金鑰</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="cKey" value="${esc(c.PowerBI金鑰 === '請修改' ? '' : c.PowerBI金鑰)}" style="flex:1" placeholder="至少 12 碼">
+        <button type="button" class="btn ghost sm" id="cGen">產生隨機金鑰</button></div>
+      <div class="help">Power BI 讀取資料用。改掉後 Power BI 的連線網址也要一起更新。</div>
+      <div class="preview" id="cPbi" style="word-break:break-all"></div></div>
+    <div><button class="btn" id="cSave">儲存設定</button></div></div>`;
+  const show = () => { const u = url(fv('cKey')); $('#cPbi').textContent = u ? 'Power BI 連線網址：' + u : (API_URL ? '設定金鑰後會顯示 Power BI 連線網址' : '展示模式：部署後這裡會顯示 Power BI 連線網址'); };
+  $('#cKey').oninput = show; show();
+  $('#cGen').onclick = () => {
+    const a = new Uint8Array(18); crypto.getRandomValues(a);
+    $('#cKey').value = [...a].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b % 56]).join(''); show();
+  };
+  $('#cSave').onclick = async () => {
+    const items = {共用通關碼: fv('cCode'), 填報網址: fv('cUrl'), PowerBI金鑰: fv('cKey')};
+    const changed = items.共用通關碼 !== c.共用通關碼;
+    if (changed && !confirm('確定要更換共用通關碼嗎？所有個管師都需要重新輸入新的通關碼。')) return;
+    try {
+      await api('saveConfig', {items});
+      if (changed) { S.cred.code = items.共用通關碼; store.set(S.cred, !!localStorage.getItem('cm_login')); }
+      await afterSave(changed ? '已儲存，記得把新的通關碼告訴個管師' : '已儲存設定');
+    } catch (e) { toast(e.message, 4000); }
+  };
+}
+</script>
+</body>
+</html>
